@@ -1,8 +1,16 @@
 <img src="addons/godot_update/icon.svg" width="64" alt="Godot Update">
 
-# Godot Update · 0.2.0
+# Godot Update · 0.3.0
 
-**[Download / Télécharger](https://github.com/fredconv/godot-update/releases/download/v0.2.0/GodotUpdate-0.2.0.zip)** · [Français](#français) · [MIT](LICENSE) · Fred’s Corner
+[**Standalone launcher / Lanceur indépendant**](https://github.com/FredsCorner-Godot/godot-update/releases/download/v0.3.0/GodotUpdate-Launcher-0.3.0.zip) · [Guide FR / EN](launcher/README.md)
+
+Check for updates before opening any project. Select a trusted portable Standard editor once in GodotUpdate.exe, then use Godot.cmd. The launcher is optional and unsigned.
+
+Vérifie les mises à jour avant d’ouvrir un projet. Choisis une première fois un éditeur Standard portable de confiance dans GodotUpdate.exe, puis utilise Godot.cmd. Ce lanceur facultatif est non signé.
+
+## Editor plugin / Extension de projet
+
+**[Download / Télécharger](https://github.com/FredsCorner-Godot/godot-update/releases/download/v0.3.0/GodotUpdate-0.3.0.zip)** · [Français](#français) · [MIT](LICENSE) · Fred’s Corner
 
 Check for stable Godot updates inside the editor. Install a separate copy and reopen your project without replacing your existing editor.
 
@@ -18,7 +26,7 @@ Unofficial community plugin for portable Windows x64 editors. Tested on Standard
 
 ### Installation and use
 
-1. Extract **GodotUpdate-0.2.0.zip** at the project root. Keep the entire `addons/godot_update` folder, including the PowerShell installer and icon.
+1. Extract **GodotUpdate-0.3.0.zip** at the project root. Keep the entire `addons/godot_update` folder, including the PowerShell installer and icon.
 2. Enable **Godot Update** in **Project → Project Settings → Plugins**. The demo project already enables it. Preferences are per project.
 3. Open **Updates** in the top right. Allow online mode in editor settings. Choose all stable releases, the current major version or patches only. Automatic checks run at startup at most once a day after a valid response. Manual checks remain available.
 4. **Yes** downloads only. **No** skips notifications for this release. **Later** snoozes for an hour. **In 7 days** snoozes for a week.
