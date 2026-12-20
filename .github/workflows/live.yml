@@ -1,0 +1,25 @@
+name: Live download
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/live.yml'
+      - 'addons/godot_update/**'
+      - 'tests/live.gd'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Godot and test public downloads
+        shell: pwsh
+        run: |
+          $name = "Godot_v4.8-stable_win64.exe"
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.8-stable/$name.zip" -OutFile engine.zip
+          if ((Get-FileHash engine.zip).Hash -ne 'a7e86c1dcbf8a1846f5f26c3d35a2bdd222459b5fc74c52f13f4422941e38001') { throw 'Unexpected Godot archive' }
+          Expand-Archive engine.zip engine
+          & ./engine/Godot_v4.8-stable_win64_console.exe --headless --path . --script tests/live.gd
+          exit $LASTEXITCODE
