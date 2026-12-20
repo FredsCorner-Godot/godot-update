@@ -10,8 +10,9 @@ ADDON = "addons/godot_update/"
 config = ConfigParser()
 config.read(ROOT / ADDON / "plugin.cfg", encoding="utf-8-sig")
 version = config["plugin"]["version"].strip('"')
-plugin = [ADDON + name for name in ("plugin.cfg", "plugin.gd", "catalog.gd", "install.ps1")]
+plugin = [ADDON + name for name in ("plugin.cfg", "plugin.gd", "catalog.gd", "install.ps1", "icon.svg", "LICENSE")]
 sources = plugin + [
+    "LICENSE", "docs/demo.gif", "tests/live.gd", ".github/workflows/live.yml", "docs/v0.2.0.md",
     "README.md", ".gitignore", ".gitattributes", ".editorconfig", "project.godot", "icon.svg",
     "docs/panel.png", "docs/card.png", "docs/audit.png", "docs/confirm.png",
     "tools/package.py", "tools/.gdignore", "tests/catalog_test.gd", "tests/installer_test.py",

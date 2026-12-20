@@ -24,6 +24,9 @@ func _fixture():
 		await get_tree().create_timer(4).timeout
 		get_tree().quit()
 		return
+	assert(toolbar.text == ("Mises à jour" if french else "Updates"))
+	assert(toolbar.icon != null)
+	print("LANG ", french)
 	_check(true)
 	while state == State.CHECK:
 		await get_tree().process_frame
@@ -41,7 +44,7 @@ func _fixture():
 	while state in [State.DOWNLOAD, State.VERIFY]:
 		await get_tree().process_frame
 	assert(state == State.AVAILABLE and not FileAccess.file_exists(archive))
-	assert(message.text.contains("Empreinte incorrecte"))
+	assert(message.text.contains("Empreinte incorrecte" if french else "Checksum mismatch"))
 	release.sha256 = correct
 	_act()
 	_act()
@@ -102,6 +105,7 @@ def run(editor, archive, base):
     code = code.replace('call_deferred("_check", true)', 'call_deferred("_fixture")')
     code = code.replace('elif _setting("auto", true) and _now() >= int(_setting("next", 0)):', 'else:')
     code = code.replace('request.request(API,', 'request.request("' + origin + '/catalog",')
+    code = code.replace('settings.get_setting("interface/editor/editor_language")', repr(args.language))
     script.write_text(code + DRIVER.replace("SERVER", origin), encoding="utf-8")
     env = dict(os.environ, APPDATA=str(base), LOCALAPPDATA=str(base))
     try:
@@ -131,6 +135,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("editor_47", type=Path)
     parser.add_argument("zip_48", type=Path)
+    parser.add_argument("--language", choices=["fr", "en"], default="en")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="GodotUpdateQA-", ignore_cleanup_errors=True) as temp:
         run(args.editor_47.resolve(), args.zip_48.resolve(), Path(temp))

@@ -43,30 +43,121 @@ var report: TextEdit
 var last_poll := 0
 var last_check: Label
 
+var french := false
+const EN := {
+	"Version majeure": "Major release",
+	"Version mineure": "Minor release",
+	"Correctif": "Patch",
+	"RISQUE ÉLEVÉ • La conversion du projet peut être irréversible. Scripts, scènes et extensions peuvent cesser de fonctionner. Teste d’abord sur une copie.": "HIGH RISK • Conversion may be irreversible. Scripts, scenes and plugins may stop working. Test on a copy first.",
+	"Des API, le rendu ou des extensions peuvent changer. Vérifie les notes de version et sauvegarde ton projet.": "APIs, rendering or plugins may change. Read the release notes and back up your project.",
+	"Correctifs de la branche actuelle. Sauvegarde le projet avant de continuer.": "Fixes for this branch. Back up your project before continuing.",
+	"Mises à jour": "Updates",
+	"Recherche manuelle ou automatique sur GitHub.": "Check GitHub manually or automatically.",
+	"Installation disponible uniquement sous Windows x64.": "Installation is only available on Windows x64.",
+	"Godot est hors ligne. Active le mode en ligne dans les paramètres de l’éditeur, rubrique Réseau → Connexion.": "Godot is offline. Enable online mode in Editor Settings under Network → Connection.",
+	"Mises à jour de Godot": "Godot updates",
+	"Toutes les versions stables": "All stable releases",
+	"Rester sur Godot %d.x": "Stay on Godot %d.x",
+	"Correctifs %d.%d.x uniquement": "Only patches for %d.%d.x",
+	"Compatibilité…": "Compatibility…",
+	"Compatibilité du projet": "Project compatibility",
+	"Vérifier au démarrage, une fois par jour": "Check at startup once a day",
+	"Notes de version": "Release notes",
+	"Revérifier": "Check again",
+	"Installer et rouvrir le projet": "Install and reopen project",
+	"Installer et redémarrer": "Install and restart",
+	"J’ai sauvegardé mon projet et vérifié mes extensions.": "I backed up my project and checked my plugins.",
+	"Télécharger cette version de Godot ?": "Download this version of Godot?",
+	"Oui": "Yes",
+	"Non": "No",
+	"Plus tard": "Later",
+	"Dans 7 jours": "In 7 days",
+	"Dernière vérification réussie  ·  ": "Last successful check  ·  ",
+	"jamais": "never",
+	"Éditeur actuel  ·  ": "Current editor  ·  ",
+	"Cible  ·  ": "Target  ·  ",
+	"Aucune version sélectionnée": "No release selected",
+	"\nExtensions actives à vérifier": "\nActive plugins to check",
+	"• Configuration illisible  ·  ": "• Cannot read configuration  ·  ",
+	"Aucune autre extension active.": "No other active plugins.",
+	"\nBibliothèques natives chargées": "\nLoaded native libraries",
+	"Aucune.": "None.",
+	"  Versions déclarées de %s à %s": "  Declared versions from %s to %s",
+	"\nÉdition  ·  ": "\nEdition  ·  ",
+	"  ·  vérifier le SDK .NET": "  ·  check the .NET SDK",
+	"  ·  nécessite l’édition .NET": "  ·  requires the .NET edition",
+	"\nCe bilan local ne valide ni le code ni les ressources. Teste la migration sur une copie et conserve l’original.": "\nThis local report does not validate code or resources. Test migration on a copy and keep the original.",
+	"%d extension(s) active(s) à tester": "%d active plugin(s) to test",
+	"C# détecté avec l’éditeur Standard": "C# detected in Standard editor",
+	"GDExtension à vérifier": "Check GDExtension compatibility",
+	"Canal stable": "Stable channel",
+	"L’éditeur actuel sera conservé. Les modèles d’export sont gérés séparément.": "Your current editor will be kept. Export templates are managed separately.",
+	"Vérifier maintenant": "Check now",
+	"Vérification…": "Checking…",
+	"Télécharger": "Download",
+	"Annuler": "Cancel",
+	"Installer…": "Install…",
+	"Installation…": "Installing…",
+	"Annuler la relance": "Cancel restart",
+	"Consultation des versions officielles…": "Checking official releases…",
+	"Impossible de joindre GitHub.": "Cannot reach GitHub.",
+	"Le mode hors ligne de Godot bloque le téléchargement.": "Godot offline mode blocks downloads.",
+	"Cache inaccessible.": "Cache unavailable.",
+	"Téléchargement de %s…": "Downloading %s…",
+	"Impossible de démarrer le téléchargement.": "Cannot start download.",
+	"Téléchargement annulé.": "Download canceled.",
+	"\n\nL’ancienne version restera disponible. Le projet sera rouvert\ndans la nouvelle version après la fermeture de Godot.": "\n\nThe old version will remain available. Your project will reopen\nin the new version after Godot closes.",
+	"Relance annulée. La version installée reste disponible.": "Restart canceled. The installed version remains available.",
+	"Échec réseau (HTTP %d, résultat %d). Vérifie ta connexion ou réessaie plus tard.": "Network error (HTTP %d, result %d). Check your connection or try again later.",
+	"Catalogue GitHub invalide.": "Invalid GitHub catalog.",
+	"Aucune version stable plus récente trouvée pour cette édition.": "No newer stable release found for this edition.",
+	"Empreinte SHA-256 absente. Installation bloquée.": "Missing SHA-256 digest. Installation blocked.",
+	"Téléchargement disponible  •  ": "Download available  •  ",
+	"Archive incomplète. Relance le téléchargement.": "Incomplete archive. Download again.",
+	"Vérification SHA-256 de l’archive…": "Verifying archive SHA-256…",
+	"Impossible de vérifier le téléchargement.": "Cannot verify download.",
+	"Arrête le jeu avant de relancer l’éditeur.": "Stop the game before restarting the editor.",
+	"Impossible de démarrer Windows PowerShell.": "Cannot start Windows PowerShell.",
+	"Préparation et contrôle du nouvel éditeur…": "Preparing and checking the new editor…",
+	"Empreinte incorrecte. Archive supprimée.": "Checksum mismatch. Archive deleted.",
+	"Archive vérifiée  •  SHA-256 conforme": "Archive verified  •  SHA-256 matches",
+	"PowerShell indisponible ou script bloqué par Windows.": "PowerShell unavailable or script blocked by Windows.",
+	"Relance interrompue. ": "Restart interrupted. ",
+	"Confirme la fermeture de Godot dans les deux minutes. Si tu restes ici, annule la relance.": "Confirm closing Godot within two minutes. If you stay here, cancel the restart.",
+}
+
+
+func _t(source: String) -> String:
+	return source if french else EN.get(source, source)
+
+
 func _enter_tree() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	settings = EditorInterface.get_editor_settings()
+	french = str(settings.get_setting("interface/editor/editor_language")).to_lower().begins_with("fr")
 	scale_factor = EditorInterface.get_editor_scale()
 	folder = EditorInterface.get_editor_paths().get_cache_dir().path_join("godot_update")
 	var base := EditorInterface.get_base_control()
 	accent = base.get_theme_color("accent_color", "Editor")
-	toolbar = _button("Mises à jour", _show_panel)
+	toolbar = _button(_t("Mises à jour"), _show_panel)
 	toolbar.flat = true
-	toolbar.icon = base.get_theme_icon("Reload", "EditorIcons")
+	var icon_image := Image.new()
+	if icon_image.load_svg_from_string(FileAccess.get_file_as_string("res://addons/godot_update/icon.svg"), scale_factor / 4.0) == OK:
+		toolbar.icon = ImageTexture.create_from_image(icon_image)
 	add_control_to_container(CONTAINER_TOOLBAR, toolbar)
 	request = HTTPRequest.new()
 	request.use_threads = true
 	request.request_completed.connect(_completed)
 	add_child(request)
 	_build_ui(base)
-	_render("Recherche manuelle ou automatique sur GitHub.")
+	_render(_t("Recherche manuelle ou automatique sur GitHub."))
 	if OS.get_name() != "Windows" or Engine.get_architecture_name() != "x86_64":
-		_render("Installation disponible uniquement sous Windows x64.")
+		_render(_t("Installation disponible uniquement sous Windows x64."))
 		action.disabled = true
 		refresh.disabled = true
 	elif not _online():
-		_render("Godot est hors ligne. Active le mode en ligne dans les paramètres de l’éditeur, rubrique Réseau → Connexion.")
+		_render(_t("Godot est hors ligne. Active le mode en ligne dans les paramètres de l’éditeur, rubrique Réseau → Connexion."))
 	elif _setting("auto", true) and _now() >= int(_setting("next", 0)):
 		call_deferred("_check", true)
 
@@ -122,7 +213,7 @@ func _stack(parent: Node, pad: int) -> VBoxContainer:
 
 func _build_ui(base: Control) -> void:
 	panel = Window.new()
-	panel.title = "Mises à jour de Godot"
+	panel.title = _t("Mises à jour de Godot")
 	panel.transient = true
 	panel.visible = false
 	panel.close_requested.connect(panel.hide)
@@ -142,23 +233,23 @@ func _build_ui(base: Control) -> void:
 	var preferences := HBoxContainer.new()
 	box.add_child(preferences)
 	scope = OptionButton.new()
-	scope.add_item("Toutes les versions stables")
-	scope.add_item("Rester sur Godot %d.x" % info.major)
-	scope.add_item("Correctifs %d.%d.x uniquement" % [info.major, info.minor])
+	scope.add_item(_t("Toutes les versions stables"))
+	scope.add_item(_t("Rester sur Godot %d.x") % info.major)
+	scope.add_item(_t("Correctifs %d.%d.x uniquement") % [info.major, info.minor])
 	scope.select(clampi(int(_setting("scope", 0)), 0, 2))
 	scope.item_selected.connect(_change_scope)
 	preferences.add_child(scope)
 	preferences.add_spacer(false)
-	preferences.add_child(_button("Compatibilité…", _show_audit))
+	preferences.add_child(_button(_t("Compatibilité…"), _show_audit))
 	audit = AcceptDialog.new()
-	audit.title = "Compatibilité du projet"
+	audit.title = _t("Compatibilité du projet")
 	panel.add_child(audit)
 	report = TextEdit.new()
 	report.editable = false
 	report.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	audit.add_child(report)
 	var auto_check := CheckBox.new()
-	auto_check.text = "Vérifier au démarrage, une fois par jour"
+	auto_check.text = _t("Vérifier au démarrage, une fois par jour")
 	auto_check.button_pressed = _setting("auto", true)
 	auto_check.toggled.connect(func(on: bool): _save("auto", on))
 	box.add_child(auto_check)
@@ -167,21 +258,21 @@ func _build_ui(base: Control) -> void:
 	_update_timestamp()
 	var row := HBoxContainer.new()
 	box.add_child(row)
-	notes = _button("Notes de version", func(): OS.shell_open(release.notes))
+	notes = _button(_t("Notes de version"), func(): OS.shell_open(release.notes))
 	row.add_child(notes)
-	refresh = _button("Revérifier", _manual)
+	refresh = _button(_t("Revérifier"), _manual)
 	row.add_child(refresh)
 	row.add_spacer(false)
 	action = _button("", _act)
 	action.add_theme_color_override("font_color", accent)
 	row.add_child(action)
 	confirm = ConfirmationDialog.new()
-	confirm.title = "Installer et rouvrir le projet"
-	confirm.ok_button_text = "Installer et redémarrer"
+	confirm.title = _t("Installer et rouvrir le projet")
+	confirm.ok_button_text = _t("Installer et redémarrer")
 	confirm.confirmed.connect(_install)
 	panel.add_child(confirm)
 	backup = CheckBox.new()
-	backup.text = "J’ai sauvegardé mon projet et vérifié mes extensions."
+	backup.text = _t("J’ai sauvegardé mon projet et vérifié mes extensions.")
 	backup.toggled.connect(func(on: bool): confirm.get_ok_button().disabled = not on)
 	confirm.add_child(backup)
 	toast = PanelContainer.new()
@@ -198,13 +289,13 @@ func _build_ui(base: Control) -> void:
 	var card := _stack(toast, 14)
 	toast_title = _label(card, "", 17)
 	toast_title.modulate = accent
-	_label(card, "Télécharger cette version de Godot ?")
+	_label(card, _t("Télécharger cette version de Godot ?"))
 	var choices := HBoxContainer.new()
 	card.add_child(choices)
-	choices.add_child(_button("Oui", _accept_toast))
-	choices.add_child(_button("Non", _defer.bind(-1)))
-	choices.add_child(_button("Plus tard", _defer.bind(3600)))
-	choices.add_child(_button("Dans 7 jours", _defer.bind(604800)))
+	choices.add_child(_button(_t("Oui"), _accept_toast))
+	choices.add_child(_button(_t("Non"), _defer.bind(-1)))
+	choices.add_child(_button(_t("Plus tard"), _defer.bind(3600)))
+	choices.add_child(_button(_t("Dans 7 jours"), _defer.bind(604800)))
 	toast.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	toast.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	toast.offset_left = -425 * scale_factor
@@ -223,16 +314,16 @@ func _change_scope(index: int) -> void:
 	_manual()
 
 func _update_timestamp() -> void:
-	last_check.text = "Dernière vérification réussie  ·  " + str(_setting("checked", "jamais"))
-	last_check.tooltip_text = "Éditeur actuel  ·  " + OS.get_executable_path()
+	last_check.text = _t("Dernière vérification réussie  ·  ") + str(_setting("checked", _t("jamais")))
+	last_check.tooltip_text = _t("Éditeur actuel  ·  ") + OS.get_executable_path()
 
 func _show_audit() -> void:
 	var lines := PackedStringArray()
-	lines.append("Éditeur actuel  ·  " + Engine.get_version_info().string)
-	lines.append("Cible  ·  " + release.get("version", "Aucune version sélectionnée"))
+	lines.append(_t("Éditeur actuel  ·  ") + Engine.get_version_info().string)
+	lines.append(_t("Cible  ·  ") + release.get("version", _t("Aucune version sélectionnée")))
 	if not release.is_empty():
-		lines.append(WARNINGS[release.kind])
-	lines.append("\nExtensions actives à vérifier")
+		lines.append(_t(WARNINGS[release.kind]))
+	lines.append(_t("\nExtensions actives à vérifier"))
 	var count := 0
 	for path in ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray()):
 		if path == "res://addons/godot_update/plugin.cfg":
@@ -242,23 +333,23 @@ func _show_audit() -> void:
 		if config.load(path) == OK:
 			lines.append("• %s  %s" % [config.get_value("plugin", "name", path), config.get_value("plugin", "version", "")])
 		else:
-			lines.append("• Configuration illisible  ·  " + path)
+			lines.append(_t("• Configuration illisible  ·  ") + path)
 	if count == 0:
-		lines.append("Aucune autre extension active.")
-	lines.append("\nBibliothèques natives chargées")
+		lines.append(_t("Aucune autre extension active."))
+	lines.append(_t("\nBibliothèques natives chargées"))
 	var native := GDExtensionManager.get_loaded_extensions()
 	if native.is_empty():
-		lines.append("Aucune.")
+		lines.append(_t("Aucune."))
 	for path in native:
 		lines.append("• " + path)
 		var config := ConfigFile.new()
 		if config.load(path) == OK:
-			lines.append("  Versions déclarées de %s à %s" % [config.get_value("configuration", "compatibility_minimum", "?"), config.get_value("configuration", "compatibility_maximum", "?")])
-	lines.append("\nÉdition  ·  " + (".NET" if mono else "Standard"))
+			lines.append(_t("  Versions déclarées de %s à %s") % [config.get_value("configuration", "compatibility_minimum", "?"), config.get_value("configuration", "compatibility_maximum", "?")])
+	lines.append(_t("\nÉdition  ·  ") + (".NET" if mono else "Standard"))
 	for file in DirAccess.get_files_at("res://"):
 		if file.ends_with(".csproj"):
-			lines.append("• " + file + ("  ·  vérifier le SDK .NET" if mono else "  ·  nécessite l’édition .NET"))
-	lines.append("\nCe bilan local ne valide ni le code ni les ressources. Teste la migration sur une copie et conserve l’original.")
+			lines.append("• " + file + (_t("  ·  vérifier le SDK .NET") if mono else _t("  ·  nécessite l’édition .NET")))
+	lines.append(_t("\nCe bilan local ne valide ni le code ni les ressources. Teste la migration sur une copie et conserve l’original."))
 	report.text = "\n".join(lines)
 	audit.popup_centered_clamped(Vector2i(Vector2(560, 440) * scale_factor))
 
@@ -283,25 +374,25 @@ func _compatibility() -> String:
 	var active: PackedStringArray = ProjectSettings.get_setting("editor_plugins/enabled", PackedStringArray())
 	active.erase("res://addons/godot_update/plugin.cfg")
 	if not active.is_empty() and release.kind != "patch":
-		risks.append("%d extension(s) active(s) à tester" % active.size())
+		risks.append(_t("%d extension(s) active(s) à tester") % active.size())
 	for file in DirAccess.get_files_at("res://"):
 		if file.ends_with(".csproj") and not mono:
-			risks.append("C# détecté avec l’éditeur Standard")
+			risks.append(_t("C# détecté avec l’éditeur Standard"))
 			break
 	if not GDExtensionManager.get_loaded_extensions().is_empty():
-		risks.append("GDExtension à vérifier")
+		risks.append(_t("GDExtension à vérifier"))
 	return " • ".join(risks)
 
 func _render(status: String) -> void:
 	scope.disabled = state not in [State.IDLE, State.AVAILABLE, State.READY]
 	var found := not release.is_empty()
-	title_label.text = "Canal stable"
-	toolbar.text = "Mises à jour"
-	details.text = "L’éditeur actuel sera conservé. Les modèles d’export sont gérés séparément."
+	title_label.text = _t("Canal stable")
+	toolbar.text = _t("Mises à jour")
+	details.text = _t("L’éditeur actuel sera conservé. Les modèles d’export sont gérés séparément.")
 	if found:
-		title_label.text = "%s  ·  %s" % [TITLES[release.kind], release.version]
+		title_label.text = "%s  ·  %s" % [_t(TITLES[release.kind]), release.version]
 		toolbar.text = "Godot " + release.version.trim_suffix("-stable")
-		details.text = WARNINGS[release.kind]
+		details.text = _t(WARNINGS[release.kind])
 		var risks := _compatibility()
 		if not risks.is_empty():
 			details.text += "\n" + risks
@@ -312,7 +403,7 @@ func _render(status: String) -> void:
 	refresh.disabled = state not in [State.AVAILABLE, State.READY]
 	progress.visible = state in [State.DOWNLOAD, State.VERIFY, State.INSTALL]
 	progress.indeterminate = state != State.DOWNLOAD
-	action.text = ["Vérifier maintenant","Vérification…","Télécharger","Annuler","Vérification…","Installer…","Installation…","Annuler la relance"][state]
+	action.text = [_t("Vérifier maintenant"),_t("Vérification…"),_t("Télécharger"),_t("Annuler"),_t("Vérification…"),_t("Installer…"),_t("Installation…"),_t("Annuler la relance")][state]
 	action.disabled = state in [State.CHECK, State.VERIFY, State.INSTALL] or (found and release.sha256 == "")
 
 func _manual() -> void:
@@ -324,15 +415,15 @@ func _check(silent: bool) -> void:
 	background = silent
 	release = {}
 	if not _online():
-		_fail("Godot est hors ligne. Active le mode en ligne dans les paramètres de l’éditeur, rubrique Réseau → Connexion.")
+		_fail(_t("Godot est hors ligne. Active le mode en ligne dans les paramètres de l’éditeur, rubrique Réseau → Connexion."))
 		return
 	state = State.CHECK
-	_render("Consultation des versions officielles…")
+	_render(_t("Consultation des versions officielles…"))
 	request.download_file = ""
 	request.body_size_limit = 16000000
 	request.timeout = 25
 	if request.request(API, ["User-Agent: Godot-Update", "Accept: application/vnd.github+json"]) != OK:
-		_fail("Impossible de joindre GitHub.")
+		_fail(_t("Impossible de joindre GitHub."))
 
 func _fail(reason: String) -> void:
 	state = State.IDLE if release.is_empty() else State.AVAILABLE
@@ -345,13 +436,13 @@ func _act() -> void:
 		State.IDLE: _manual()
 		State.AVAILABLE:
 			if not _online():
-				_fail("Le mode hors ligne de Godot bloque le téléchargement.")
+				_fail(_t("Le mode hors ligne de Godot bloque le téléchargement."))
 				return
 			if release.sha256 == "":
 				return
 			background = false
 			if DirAccess.make_dir_recursive_absolute(folder) != OK:
-				_fail("Cache inaccessible.")
+				_fail(_t("Cache inaccessible."))
 				return
 			archive = folder.path_join("%s-%s.zip" % [OS.get_process_id(), Time.get_ticks_usec()])
 			request.download_file = archive
@@ -359,17 +450,17 @@ func _act() -> void:
 			request.timeout = 900
 			state = State.DOWNLOAD
 			progress.value = 0
-			_render("Téléchargement de %s…" % String.humanize_size(release.size))
+			_render(_t("Téléchargement de %s…") % String.humanize_size(release.size))
 			if request.request(release.url, ["User-Agent: Godot-Update"]) != OK:
-				_fail("Impossible de démarrer le téléchargement.")
+				_fail(_t("Impossible de démarrer le téléchargement."))
 		State.DOWNLOAD:
 			request.cancel_request()
 			DirAccess.remove_absolute(archive)
-			_fail("Téléchargement annulé.")
+			_fail(_t("Téléchargement annulé."))
 		State.READY:
 			backup.button_pressed = false
 			confirm.get_ok_button().disabled = true
-			confirm.dialog_text = title_label.text + "\n\n" + details.text + "\n\nL’ancienne version restera disponible. Le projet sera rouvert\ndans la nouvelle version après la fermeture de Godot."
+			confirm.dialog_text = title_label.text + "\n\n" + details.text + _t("\n\nL’ancienne version restera disponible. Le projet sera rouvert\ndans la nouvelle version après la fermeture de Godot.")
 			confirm.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			confirm.popup_centered(Vector2i(Vector2(510, 300) * scale_factor))
 		State.QUIT:
@@ -377,7 +468,7 @@ func _act() -> void:
 			if marker:
 				marker.close()
 				state = State.READY
-				_render("Relance annulée. La version installée reste disponible.")
+				_render(_t("Relance annulée. La version installée reste disponible."))
 
 func _completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if state not in [State.CHECK, State.DOWNLOAD]:
@@ -385,12 +476,12 @@ func _completed(result: int, code: int, _headers: PackedStringArray, body: Packe
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
 		if state == State.DOWNLOAD:
 			DirAccess.remove_absolute(archive)
-		_fail("Échec réseau (HTTP %d, résultat %d). Vérifie ta connexion ou réessaie plus tard." % [code, result])
+		_fail(_t("Échec réseau (HTTP %d, résultat %d). Vérifie ta connexion ou réessaie plus tard.") % [code, result])
 		return
 	if state == State.CHECK:
 		var data: Variant = JSON.parse_string(body.get_string_from_utf8())
 		if not data is Array or not data.any(func(item): return item is Dictionary and item.get("assets") is Array and item.get("tag_name") is String):
-			_fail("Catalogue GitHub invalide.")
+			_fail(_t("Catalogue GitHub invalide."))
 			return
 		release = Catalog.select_release(data, Engine.get_version_info(), mono, scope.selected)
 		_save("checked", Time.get_datetime_string_from_system(false, true).left(16))
@@ -398,13 +489,13 @@ func _completed(result: int, code: int, _headers: PackedStringArray, body: Packe
 		_save("next", _now() + 86400)
 		toolbar.tooltip_text = ""
 		if release.is_empty():
-			_fail("Aucune version stable plus récente trouvée pour cette édition.")
+			_fail(_t("Aucune version stable plus récente trouvée pour cette édition."))
 			return
 		state = State.AVAILABLE
 		if release.sha256 == "":
-			_render("Empreinte SHA-256 absente. Installation bloquée.")
+			_render(_t("Empreinte SHA-256 absente. Installation bloquée."))
 			return
-		_render("Téléchargement disponible  •  " + String.humanize_size(release.size))
+		_render(_t("Téléchargement disponible  •  ") + String.humanize_size(release.size))
 		if background and _setting("ignore", "") != release.version and not panel.visible:
 			toast_title.text = title_label.text
 			toast.show()
@@ -413,12 +504,12 @@ func _completed(result: int, code: int, _headers: PackedStringArray, body: Packe
 	if downloaded == null or downloaded.get_length() != release.size:
 		downloaded = null
 		DirAccess.remove_absolute(archive)
-		_fail("Archive incomplète. Relance le téléchargement.")
+		_fail(_t("Archive incomplète. Relance le téléchargement."))
 		return
 	state = State.VERIFY
-	_render("Vérification SHA-256 de l’archive…")
+	_render(_t("Vérification SHA-256 de l’archive…"))
 	if worker.start(_hash_archive.bind(archive)) != OK:
-		_fail("Impossible de vérifier le téléchargement.")
+		_fail(_t("Impossible de vérifier le téléchargement."))
 
 func _hash_archive(path: String) -> String:
 	return FileAccess.get_sha256(path)
@@ -427,7 +518,7 @@ func _install() -> void:
 	if not backup.button_pressed or state != State.READY:
 		return
 	if EditorInterface.is_playing_scene():
-		_render("Arrête le jeu avant de relancer l’éditeur.")
+		_render(_t("Arrête le jeu avant de relancer l’éditeur."))
 		return
 	log_path = archive + str(Time.get_ticks_usec()) + ".log"
 	var script := ProjectSettings.globalize_path("res://addons/godot_update/install.ps1")
@@ -438,10 +529,10 @@ func _install() -> void:
 	var shell := OS.get_environment("SystemRoot").path_join("System32/WindowsPowerShell/v1.0/powershell.exe")
 	helper_pid = OS.create_process(shell, args)
 	if helper_pid < 0:
-		_render("Impossible de démarrer Windows PowerShell.")
+		_render(_t("Impossible de démarrer Windows PowerShell."))
 		return
 	state = State.INSTALL
-	_render("Préparation et contrôle du nouvel éditeur…")
+	_render(_t("Préparation et contrôle du nouvel éditeur…"))
 
 func _process(_delta: float) -> void:
 	if state == State.DOWNLOAD:
@@ -449,29 +540,31 @@ func _process(_delta: float) -> void:
 	elif state == State.VERIFY and not worker.is_alive():
 		if worker.wait_to_finish() != release.sha256:
 			DirAccess.remove_absolute(archive)
-			_fail("Empreinte incorrecte. Archive supprimée.")
+			_fail(_t("Empreinte incorrecte. Archive supprimée."))
 		else:
 			state = State.READY
-			_render("Archive vérifiée  •  SHA-256 conforme")
+			_render(_t("Archive vérifiée  •  SHA-256 conforme"))
 	elif state in [State.INSTALL, State.QUIT]:
 		if Time.get_ticks_msec() - last_poll < 250:
 			return
 		last_poll = Time.get_ticks_msec()
 		if not OS.is_process_running(helper_pid):
 			state = State.READY
-			var reason := "PowerShell indisponible ou script bloqué par Windows."
+			var reason := _t("PowerShell indisponible ou script bloqué par Windows.")
 			if FileAccess.file_exists(log_path):
 				var lines := FileAccess.get_file_as_string(log_path).strip_edges().split("\n")
 				reason = lines[-1].trim_prefix("ERROR ")
-			_render("Relance interrompue. " + reason.left(155))
+				if not french:
+					reason = "Installer error. See the diagnostic log at " + log_path
+			_render(_t("Relance interrompue. ") + reason.left(155))
 			message.tooltip_text = reason + "\n" + log_path
 		elif state == State.INSTALL and FileAccess.file_exists(log_path):
 			var log_text := FileAccess.get_file_as_string(log_path)
 			if log_text.contains("READY "):
 				state = State.QUIT
-				_render("Confirme la fermeture de Godot dans les deux minutes. Si tu restes ici, annule la relance.")
+				_render(_t("Confirme la fermeture de Godot dans les deux minutes. Si tu restes ici, annule la relance."))
 				panel.hide()
-				toolbar.text = "Annuler la relance"
+				toolbar.text = _t("Annuler la relance")
 
 
 

@@ -40,4 +40,3 @@ func run() -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
 	quit(0 if ok else 1)
-
