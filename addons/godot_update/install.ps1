@@ -91,7 +91,7 @@ try {
         throw 'Paramètres de version invalides.'
     }
     $Project = [IO.Path]::GetFullPath($Project)
-    if (![IO.File]::Exists([IO.Path]::Combine($Project, 'project.godot'))) {
+    if (!$PrepareOnly -and ![IO.File]::Exists([IO.Path]::Combine($Project, 'project.godot'))) {
         throw 'Projet Godot introuvable.'
     }
     if (!$PrepareOnly) {

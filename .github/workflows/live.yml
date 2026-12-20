@@ -6,7 +6,9 @@ on:
       - '.github/workflows/live.yml'
       - 'addons/godot_update/**'
       - 'tests/live.gd'
-      - 'docs/v0.2.0.md'
+      - 'docs/v0.3.0.md'
+      - 'launcher/**'
+      - 'tools/package.py'
 permissions:
   contents: read
 jobs:
@@ -29,17 +31,34 @@ jobs:
           & ./engine/Godot_v4.8-stable_win64_console.exe --headless --path . --script tests/catalog_test.gd
           if ($LASTEXITCODE) { exit 1 }
           python tests/installer_test.py
+      - name: Build, test and verify the launcher's public download
+        run: |
+          python tools/package.py
+          if ($LASTEXITCODE) { exit 1 }
+          ./dist/LauncherTests.exe --live
+          if ($LASTEXITCODE) { exit 1 }
+          ./dist/LauncherTests.exe engine.zip "$env:RUNNER_TEMP/Install test"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-packages
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
   publish:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release Godot Update v0.2.0'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.event.head_commit.message == 'Release Godot Update v0.3.0'
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: python tools/package.py
-      - name: Publish v0.2.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-packages
+          path: dist
+      - name: Publish verified archives
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v0.2.0 --target $env:GITHUB_SHA --title "Godot Update 0.2.0 | English + Français" --notes-file docs/v0.2.0.md dist/GodotUpdate-0.2.0.zip dist/GodotUpdate-source-0.2.0.zip dist/SHA256SUMS.txt
-
+        run: gh release create v0.3.0 --target $env:GITHUB_SHA --title "Godot Update 0.3.0 | Windows launcher + editor plugin" --notes-file docs/v0.3.0.md dist/GodotUpdate-0.3.0.zip dist/GodotUpdate-Launcher-0.3.0.zip dist/GodotUpdate-source-0.3.0.zip dist/SHA256SUMS.txt
