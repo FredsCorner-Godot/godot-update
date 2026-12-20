@@ -1,5 +1,11 @@
 # Godot Update · 0.1.0
 
+**[Download / Télécharger Godot Update 0.1.0](https://raw.githubusercontent.com/fredconv/godot-update/main/downloads/GodotUpdate-0.1.0.zip)** · Windows x64 · Preview
+
+Unofficial community plugin by Fred's Corner. Check for stable releases inside Godot, verify the ZIP and open your project in a separate editor installation. French UI. Extract the ZIP at your project root and enable **Godot Update** under Project Settings → Plugins. Back up your project first. Tested with a local 4.7 → 4.8 Standard migration. Live GitHub downloads and .NET startup still need testing.
+
+SHA-256 `61a6655a413186d527b6581df3a941a329c2c3de6ccd1b972fb37306964dd2b5`
+
 Extension d’éditeur en français pour Godot 4.8, Windows x64 portable. Le bouton **Mises à jour** se trouve en haut à droite. Les captures utilisent une version fictive pour illustrer une migration majeure.
 
 ![Notification dans Godot](docs/card.png)

@@ -1,0 +1,23 @@
+name: Test and package
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check installer failure cases
+        run: python tests/installer_test.py
+      - name: Build archives
+        run: python tools/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GodotUpdate
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
